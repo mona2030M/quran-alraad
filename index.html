@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>التجزئة البصرية والحركية بالأصابع — سورة الرعد (الآيات ١٢ - ١٥)</title>
+  <!-- خطوط عربية واضحة للواجهة والآيات القرآنية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'sans-serif'],
+            quran: ['Amiri', 'serif'],
+          },
+          colors: {
+            brand: {
+              emeraldDark: '#114232',
+              emerald: '#1b6b50',
+              emeraldSoft: '#e6f4ef',
+              gold: '#c8963e',
+              goldLight: '#fbf3e2',
+              ivory: '#faf8f3',
+              sand: '#f1ece1',
+              ink: '#1e293b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #faf8f3;
+      color: #1e293b;
+      font-family: 'Tajawal', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .quran-text {
+      font-family: 'Amiri', serif;
+      line-height: 2.15;
+    }
+
+    /* حركات الأصابع التفاعلية في رسم اليد */
+    .finger-group {
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+      transform-origin: center bottom;
+    }
+    .finger-group:hover .finger-shape {
+      filter: brightness(1.03);
+      stroke: #c8963e;
+      stroke-width: 3.5px;
+    }
+    .finger-group.active {
+      transform: translateY(-9px) scale(1.025);
+      filter: drop-shadow(0 10px 16px rgba(17, 66, 50, 0.25));
+    }
+    .finger-group.active .finger-shape {
+      fill: url(#activeFingerGrad);
+      stroke: #c8963e;
+      stroke-width: 4px;
+    }
+    .finger-group.active .finger-label-text {
+      fill: #ffffff !important;
+    }
+    .finger-group.active .finger-badge-circle {
+      fill: #c8963e !important;
+    }
+    .finger-group.mastered:not(.active) .finger-shape {
+      fill: url(#masteredFingerGrad);
+      stroke: #1b6b50;
+      stroke-width: 3px;
+    }
+    .finger-group.mastered:not(.active) .finger-badge-circle {
+      fill: #1b6b50 !important;
+    }
+
+    /* نبض حلقة اللمس الحركية */
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.8s infinite ease-out;
+    }
+
+    .syllable-pill {
+      transition: all 0.2s ease;
+    }
+    .syllable-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(17, 66, 50, 0.12);
+    }
+
+    /* تنسيق شريط التقدم الصوتي */
+    input[type="range"] {
+      accent-color: #1b6b50;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-brand-emerald selection:text-white">
+
+  <!-- عنصر الصوت البشري المخفي الذي يدير التلاوة البشرية بدقة -->
+  <audio id="humanAudioPlayer" preload="metadata" crossorigin="anonymous"></audio>
+
+  <!-- الترويسة العلوية -->
+  <header class="bg-gradient-to-l from-brand-emeraldDark via-[#165741] to-brand-emerald text-white shadow-md border-b-4 border-brand-gold">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <div class="inline-flex flex-wrap items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs sm:text-sm font-medium text-brand-goldLight mb-1.5">
+            <span>استراتيجية الدعم الفردي والفئوي</span>
+            <span>•</span>
+            <span>تلاوة القارئ: إسلام صبحي</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight">
+            التجزئة البصرية والحركية بالأصابع — سورة الرعد (الآيات ١٢ - ١٥)
+          </h1>
+        </div>
+
+        <!-- شريط التنقل بين الصفحات الأربع (الآيات ١٢ إلى ١٥) -->
+        <nav aria-label="صفحات الآيات" class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-black/20 p-1.5 rounded-2xl border border-white/15">
+          <button id="pageTab-0" onclick="switchPage(0)" class="page-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-brand-gold text-brand-emeraldDark shadow">
+            صفحة ١: آية (١٢)
+          </button>
+          <button id="pageTab-1" onclick="switchPage(1)" class="page-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-white hover:bg-white/15">
+            صفحة ٢: آية (١٣)
+          </button>
+          <button id="pageTab-2" onclick="switchPage(2)" class="page-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-white hover:bg-white/15">
+            صفحة ٣: آية (١٤)
+          </button>
+          <button id="pageTab-3" onclick="switchPage(3)" class="page-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-white hover:bg-white/15">
+            صفحة ٤: آية (١٥) ۩
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- شريط الآية الكاملة للصفحة الحالية -->
+  <section class="max-w-7xl w-full mx-auto px-4 pt-4">
+    <div class="bg-white rounded-2xl shadow-sm border border-amber-200/90 p-4 sm:p-5 text-center relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-2 h-full bg-brand-emerald"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 mb-2 border-b border-stone-100 pb-2">
+        <div class="flex items-center gap-2">
+          <span id="pageVerseBadge" class="bg-brand-goldLight text-brand-emeraldDark border border-amber-300 font-extrabold px-3 py-0.5 rounded-full">
+            سورة الرعد — الآية (١٢)
+          </span>
+          <span id="pageThemeHint" class="text-slate-500 hidden sm:inline">دلائل قدرة الله في البرق والسحاب</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="prevPage()" class="bg-stone-100 hover:bg-stone-200 text-brand-emeraldDark font-bold px-2.5 py-1 rounded-lg transition">→ الآية السابقة</button>
+          <button onclick="nextPage()" class="bg-stone-100 hover:bg-stone-200 text-brand-emeraldDark font-bold px-2.5 py-1 rounded-lg transition">الآية التالية ←</button>
+        </div>
+      </div>
+
+      <div class="quran-text text-2xl sm:text-3xl md:text-4xl font-bold text-brand-emeraldDark flex flex-wrap items-center justify-center gap-x-2 gap-y-2 py-1">
+        <span class="text-brand-gold text-2xl">﴿</span>
+        <span id="verseSegmentsInline" class="inline-flex flex-wrap items-center justify-center gap-2"></span>
+        <span id="verseNumberEnd" class="text-brand-gold text-xl font-sans font-extrabold bg-brand-goldLight px-2.5 py-0.5 rounded-full border border-amber-300">١٢</span>
+        <span class="text-brand-gold text-2xl">﴾</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- لوحة مشغّل التلاوة البشرية بصوت القارئ إسلام صبحي وأداة توقيت الأصابع -->
+  <section class="max-w-7xl w-full mx-auto px-4 pt-3">
+    <div class="bg-white rounded-2xl shadow-sm border border-emerald-200/80 p-3.5 sm:p-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        
+        <!-- معلومات مصدر الصوت وأزرار الاختيار -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 bg-brand-emeraldSoft text-brand-emeraldDark px-3 py-1.5 rounded-xl border border-emerald-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-brand-emerald animate-pulse"></span>
+            <span class="text-xs sm:text-sm font-extrabold">التلاوة البشرية:</span>
+            <span id="audioSourceLabel" class="text-xs font-bold text-brand-emerald">إسلام صبحي (بث مباشر)</span>
+          </div>
+
+          <!-- زر رفع ملف صوتي من الجهاز (MP3 / M4A / WAV) وحفظه في المتصفح -->
+          <label class="cursor-pointer inline-flex items-center gap-1.5 bg-brand-goldLight hover:bg-amber-100 text-brand-emeraldDark border border-amber-300 font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm transition shadow-sm">
+            <svg class="w-4 h-4 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>رفع ملف صوت إسلام صبحي (MP3/M4A)</span>
+            <input id="audioFileInput" type="file" accept="audio/*" class="hidden" onchange="handleLocalAudioUpload(event)" />
+          </label>
+
+          <!-- زر التبديل السريع بين مصادر التلاوة البشرية -->
+          <button id="switchSourceBtn" onclick="cycleAudioSource()" class="inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm transition">
+            <span>تبديل مصدر التلاوة</span>
+          </button>
+        </div>
+
+        <!-- أزرار التحكم بالتلاوة وشريط الوقت -->
+        <div class="flex flex-wrap items-center gap-2.5 flex-1 lg:max-w-xl">
+          <button id="playPauseFullBtn" onclick="toggleMainAudio()" class="bg-brand-emeraldDark hover:bg-brand-emerald text-white font-extrabold px-4 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition shrink-0">
+            <span id="mainPlayIcon">▶</span>
+            <span id="mainPlayText">تشغيل التلاوة</span>
+          </button>
+
+          <div class="flex items-center gap-2 flex-1 min-w-[160px]">
+            <span id="currentTimeDisplay" class="text-xs font-mono font-bold text-slate-600 w-10 text-center">0:00</span>
+            <input id="audioSeekBar" type="range" min="0" max="100" value="0" step="0.1" class="w-full h-2 bg-stone-200 rounded-lg cursor-pointer" oninput="seekAudio(this.value)" />
+            <span id="durationDisplay" class="text-xs font-mono font-bold text-slate-600 w-10 text-center">0:00</span>
+          </div>
+
+          <!-- زر فتح/إغلاق أداة ضبط توقيت الأصابع -->
+          <button onclick="toggleTimingDrawer()" class="bg-emerald-50 hover:bg-emerald-100 text-brand-emeraldDark border border-emerald-300 font-bold px-3 py-2 rounded-xl text-xs transition shrink-0">
+            ⏱ ضبط توقيت الأصابع
+          </button>
+        </div>
+      </div>
+
+      <!-- درج أداة تحديد وتوقيت المقاطع على كل إصبع (Timing Marker) -->
+      <div id="timingDrawer" class="hidden mt-3 pt-3 border-t border-stone-200 bg-brand-ivory/90 rounded-xl p-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="text-xs text-slate-700 leading-relaxed">
+            <strong class="text-brand-emeraldDark block text-sm mb-0.5">أداة ربط الأصابع بالثانية الدقيقة في تلاوة إسلام صبحي:</strong>
+            شغّلي التلاوة، وعند بداية المقطع اضغطي <strong>«تثبيت البداية»</strong>، وعند نهايته اضغطي <strong>«تثبيت النهاية»</strong> للإصبع المحدد حالياً (<span id="timingTargetFingerName" class="font-extrabold text-brand-emerald">الإبهام ١</span>). تُحفظ التوقيتات تلقائياً في المتصفح.
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="setFingerStartTime()" class="bg-brand-emerald hover:bg-brand-emeraldDark text-white font-bold px-3 py-2 rounded-xl text-xs shadow-sm transition">
+              ● تثبيت بداية المقطع (<span id="savedStartLabel">--:--</span>)
+            </button>
+            <button onclick="setFingerEndTime()" class="bg-brand-gold hover:bg-amber-600 text-brand-emeraldDark font-extrabold px-3 py-2 rounded-xl text-xs shadow-sm transition">
+              ■ تثبيت نهاية المقطع (<span id="savedEndLabel">--:--</span>)
+            </button>
+            <button onclick="clearCurrentFingerTiming()" class="bg-stone-200 hover:bg-stone-300 text-slate-700 font-bold px-2.5 py-2 rounded-xl text-xs transition" title="مسح توقيت هذا الإصبع">
+              مسح
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- أزرار أوضاع التدريب الثلاثة -->
+  <section class="max-w-7xl w-full mx-auto px-4 pt-3">
+    <div class="bg-brand-sand/90 p-1.5 rounded-2xl border border-stone-200 grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <button id="modeBtn1" onclick="setMode(1)" class="mode-tab active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm transition-all bg-brand-emeraldDark text-white shadow">
+        <span class="w-6 h-6 rounded-full bg-brand-gold text-brand-emeraldDark text-xs flex items-center justify-center font-extrabold">١</span>
+        <span>الاستكشاف البصري والسمعي</span>
+      </button>
+      <button id="modeBtn2" onclick="setMode(2)" class="mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm transition-all bg-white text-brand-emeraldDark hover:bg-amber-50">
+        <span class="w-6 h-6 rounded-full bg-brand-emerald text-white text-xs flex items-center justify-center font-extrabold">٢</span>
+        <span>التسميع المتدرج بالإخفاء</span>
+      </button>
+      <button id="modeBtn3" onclick="setMode(3)" class="mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm transition-all bg-white text-brand-emeraldDark hover:bg-amber-50">
+        <span class="w-6 h-6 rounded-full bg-brand-gold text-brand-emeraldDark text-xs flex items-center justify-center font-extrabold">٣</span>
+        <span>اختبار الترتيب الحركي</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- المحتوى الرئيسي: كف اليد اليمنى التفاعلية + بطاقة الشرح والتجزئة البصرية -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-4 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- العمود الأيمن: رسم كف اليد اليمنى الكاملة بأصابعها الخمسة -->
+      <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-2.5 mb-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-brand-emeraldDark">كف اليد اليمنى التفاعلية (٥ أصابع)</h2>
+            <p id="handInstruction" class="text-xs text-slate-500">المسي كل إصبع بالترتيب من الإبهام (١) إلى الخنصر (٥)</p>
+          </div>
+          <span id="currentFingerBadge" class="bg-brand-goldLight text-brand-emeraldDark border border-amber-300 px-3 py-1 rounded-full text-xs font-extrabold">
+            الإصبع ١: الإبهام
+          </span>
+        </div>
+
+        <!-- رسم SVG لكف اليد اليمنى -->
+        <div class="w-full flex items-center justify-center my-auto py-1">
+          <svg id="rightHandSvg" viewBox="0 0 560 540" class="w-full max-w-[480px] h-auto select-none" role="img" aria-label="كف اليد اليمنى التفاعلية لتجزئة آيات سورة الرعد">
+            <defs>
+              <linearGradient id="palmGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f7e5d0" />
+                <stop offset="100%" stop-color="#ebd1b5" />
+              </linearGradient>
+              <linearGradient id="defaultFingerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fdf6eb" />
+                <stop offset="100%" stop-color="#f3dfc6" />
+              </linearGradient>
+              <linearGradient id="activeFingerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1b6b50" />
+                <stop offset="100%" stop-color="#114232" />
+              </linearGradient>
+              <linearGradient id="masteredFingerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#e3f7ef" />
+                <stop offset="100%" stop-color="#c4ebd9" />
+              </linearGradient>
+              <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#114232" flood-opacity="0.14" />
+              </filter>
+            </defs>
+
+            <!-- المعصم وراحة الكف -->
+            <g filter="url(#softShadow)">
+              <path d="M 175 445 L 165 520 Q 265 532 365 520 L 355 445 Z" fill="#ebd1b5" stroke="#cfa982" stroke-width="2.5" />
+              <path d="M 132 265 
+                       Q 128 235 158 230 
+                       L 358 225 
+                       Q 395 230 408 275 
+                       L 415 365 
+                       Q 405 435 355 455 
+                       L 175 455 
+                       Q 130 430 128 360 Z" 
+                    fill="url(#palmGrad)" stroke="#cfa982" stroke-width="3" />
+              <path d="M 165 300 Q 255 285 355 315" fill="none" stroke="#d8b590" stroke-width="2.5" stroke-linecap="round" opacity="0.75" />
+              <path d="M 185 350 Q 265 345 335 385" fill="none" stroke="#d8b590" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+              <path d="M 300 285 Q 335 345 315 415" fill="none" stroke="#d8b590" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+            </g>
+
+            <!-- شارة وسط الكف -->
+            <g transform="translate(262, 375)">
+              <rect x="-94" y="-32" width="188" height="64" rx="14" fill="#ffffff" fill-opacity="0.92" stroke="#c8963e" stroke-width="2" />
+              <text id="palmVerseTitle" x="0" y="-7" text-anchor="middle" fill="#114232" font-size="14" font-weight="800">سورة الرعد • آية (١٢)</text>
+              <text x="0" y="16" text-anchor="middle" fill="#1b6b50" font-size="12" font-weight="700">الإبهام (١) ← الخنصر (٥)</text>
+            </g>
+
+            <!-- 1. الإصبع الأول: الإبهام -->
+            <g id="finger-0" class="finger-group" onclick="selectFinger(0)">
+              <path class="finger-shape" d="M 392 365 L 458 268 Q 484 238 508 256 Q 528 275 506 308 L 422 415 Q 398 405 392 365 Z" 
+                    fill="url(#defaultFingerGrad)" stroke="#c79e73" stroke-width="2.5" />
+              <ellipse cx="492" cy="274" rx="11" ry="15" transform="rotate(35 492 274)" fill="#ffffff" fill-opacity="0.45" />
+              <circle class="finger-badge-circle" cx="478" cy="295" r="14" fill="#114232" />
+              <text x="478" y="300" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">١</text>
+              <text class="finger-label-text" x="454" y="332" text-anchor="middle" fill="#114232" font-size="12" font-weight="800">الإبهام</text>
+              <g transform="translate(468, 212)">
+                <rect x="-76" y="-22" width="152" height="42" rx="10" fill="#ffffff" stroke="#114232" stroke-width="1.8" />
+                <text id="fingerText-0" x="0" y="5" text-anchor="middle" fill="#114232" font-family="Amiri, serif" font-size="15.5" font-weight="700">هُوَ الَّذِي يُرِيكُمُ الْبَرْقَ</text>
+              </g>
+              <circle id="pulse-0" class="pulse-ring hidden" cx="478" cy="295" r="16" fill="none" stroke="#c8963e" stroke-width="3" />
+            </g>
+
+            <!-- 2. الإصبع الثاني: السبابة -->
+            <g id="finger-1" class="finger-group" onclick="selectFinger(1)">
+              <rect class="finger-shape" x="335" y="82" width="54" height="165" rx="27" fill="url(#defaultFingerGrad)" stroke="#c79e73" stroke-width="2.5" />
+              <rect x="349" y="92" width="26" height="22" rx="11" fill="#ffffff" fill-opacity="0.45" />
+              <circle class="finger-badge-circle" cx="362" cy="132" r="14" fill="#114232" />
+              <text x="362" y="137" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">٢</text>
+              <text class="finger-label-text" x="362" y="165" text-anchor="middle" fill="#114232" font-size="12" font-weight="800">السبابة</text>
+              <g transform="translate(382, 50)">
+                <rect x="-66" y="-20" width="132" height="38" rx="10" fill="#ffffff" stroke="#114232" stroke-width="1.8" />
+                <text id="fingerText-1" x="0" y="5" text-anchor="middle" fill="#114232" font-family="Amiri, serif" font-size="15.5" font-weight="700">خَوْفًا وَطَمَعًا</text>
+              </g>
+              <circle id="pulse-1" class="pulse-ring hidden" cx="362" cy="132" r="16" fill="none" stroke="#c8963e" stroke-width="3" />
+            </g>
+
+            <!-- 3. الإصبع الثالث: الوسطى -->
+            <g id="finger-2" class="finger-group" onclick="selectFinger(2)">
+              <rect class="finger-shape" x="266" y="58" width="56" height="185" rx="28" fill="url(#defaultFingerGrad)" stroke="#c79e73" stroke-width="2.5" />
+              <rect x="281" y="68" width="26" height="22" rx="11" fill="#ffffff" fill-opacity="0.45" />
+              <circle class="finger-badge-circle" cx="294" cy="108" r="14" fill="#114232" />
+              <text x="294" y="113" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">٣</text>
+              <text class="finger-label-text" x="294" y="142" text-anchor="middle" fill="#114232" font-size="12" font-weight="800">الوسطى</text>
+              <g transform="translate(285, 24)">
+                <rect x="-78" y="-20" width="156" height="38" rx="10" fill="#ffffff" stroke="#114232" stroke-width="1.8" />
+                <text id="fingerText-2" x="0" y="5" text-anchor="middle" fill="#114232" font-family="Amiri, serif" font-size="15" font-weight="700">وَيُنْشِئُ السَّحَابَ الثِّقَالَ</text>
+              </g>
+              <circle id="pulse-2" class="pulse-ring hidden" cx="294" cy="108" r="16" fill="none" stroke="#c8963e" stroke-width="3" />
+            </g>
+
+            <!-- 4. الإصبع الرابع: البنصر -->
+            <g id="finger-3" class="finger-group" onclick="selectFinger(3)">
+              <rect class="finger-shape" x="198" y="85" width="54" height="162" rx="27" fill="url(#defaultFingerGrad)" stroke="#c79e73" stroke-width="2.5" />
+              <rect x="212" y="95" width="26" height="22" rx="11" fill="#ffffff" fill-opacity="0.45" />
+              <circle class="finger-badge-circle" cx="225" cy="134" r="14" fill="#114232" />
+              <text x="225" y="139" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">٤</text>
+              <text class="finger-label-text" x="225" y="167" text-anchor="middle" fill="#114232" font-size="12" font-weight="800">البنصر</text>
+              <g transform="translate(185, 56)">
+                <rect x="-66" y="-20" width="132" height="38" rx="10" fill="#ffffff" stroke="#114232" stroke-width="1.8" />
+                <text id="fingerText-3" x="0" y="5" text-anchor="middle" fill="#114232" font-family="Amiri, serif" font-size="15" font-weight="700">الوقف التام والتثبيت</text>
+              </g>
+              <circle id="pulse-3" class="pulse-ring hidden" cx="225" cy="134" r="16" fill="none" stroke="#c8963e" stroke-width="3" />
+            </g>
+
+            <!-- 5. الإصبع الخامس: الخنصر -->
+            <g id="finger-4" class="finger-group" onclick="selectFinger(4)">
+              <rect class="finger-shape" x="132" y="132" width="50" height="135" rx="25" fill="url(#defaultFingerGrad)" stroke="#c79e73" stroke-width="2.5" />
+              <rect x="145" y="141" width="24" height="20" rx="10" fill="#ffffff" fill-opacity="0.45" />
+              <circle class="finger-badge-circle" cx="157" cy="178" r="14" fill="#114232" />
+              <text x="157" y="183" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">٥</text>
+              <text class="finger-label-text" x="157" y="209" text-anchor="middle" fill="#114232" font-size="12" font-weight="800">الخنصر</text>
+              <g transform="translate(96, 104)">
+                <rect x="-74" y="-20" width="148" height="38" rx="10" fill="#ffffff" stroke="#114232" stroke-width="1.8" />
+                <text id="fingerText-4" x="0" y="5" text-anchor="middle" fill="#114232" font-family="Amiri, serif" font-size="15" font-weight="700">ربط الآية كاملة</text>
+              </g>
+              <circle id="pulse-4" class="pulse-ring hidden" cx="157" cy="178" r="16" fill="none" stroke="#c8963e" stroke-width="3" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- أزرار التنقل بين الأصابع -->
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-stone-100">
+          <button onclick="prevFinger()" class="flex items-center justify-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-brand-emeraldDark font-bold py-2.5 px-3 rounded-xl text-sm transition">
+            <span>→</span>
+            <span>السابق</span>
+          </button>
+          <button onclick="playCurrentFingerAudio()" class="flex items-center justify-center gap-1.5 bg-brand-gold hover:bg-amber-500 text-brand-emeraldDark font-extrabold py-2.5 px-3 rounded-xl text-sm shadow-sm transition">
+            <span>🔊</span>
+            <span>استماع للإصبع</span>
+          </button>
+          <button onclick="nextFinger()" class="flex items-center justify-center gap-1.5 bg-brand-emeraldDark hover:bg-brand-emerald text-white font-bold py-2.5 px-3 rounded-xl text-sm transition">
+            <span>التالي</span>
+            <span>←</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- العمود الأيسر: بطاقة العرض التفاعلي والتجزئة الحرفية والتجويد أو منطقة الاختبار -->
+      <div class="lg:col-span-6 flex flex-col gap-4">
+
+        <!-- منطقة الوضع (1) و (2): بطاقة المقطع والضبط البصري والتجويدي -->
+        <div id="learningPanel" class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <!-- رأس البطاقة -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span id="panelStepNumber" class="w-9 h-9 rounded-xl bg-brand-emeraldDark text-white font-extrabold flex items-center justify-center text-base">١</span>
+                <div>
+                  <h3 id="panelFingerTitle" class="font-extrabold text-brand-emeraldDark text-base sm:text-lg">الإصبع الأول: الإبهام</h3>
+                  <p id="panelSubCaption" class="text-xs text-slate-500">ركّزي بصرياً على التشكيل ومخارج الحروف</p>
+                </div>
+              </div>
+
+              <!-- زر الاستماع للتلاوة البشرية -->
+              <button onclick="playCurrentFingerAudio()" class="inline-flex items-center gap-2 bg-brand-emeraldSoft hover:bg-emerald-100 text-brand-emeraldDark border border-emerald-300 font-extrabold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition active:scale-95">
+                <svg class="w-5 h-5 text-brand-emerald" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span>تلاوة إسلام صبحي</span>
+              </button>
+            </div>
+
+            <!-- صندوق المقطع القرآني الكبير -->
+            <div class="bg-gradient-to-b from-brand-ivory to-brand-goldLight/60 border-2 border-amber-200 rounded-2xl p-5 text-center mb-4 relative">
+              <div id="recallMaskNotice" class="hidden mb-2">
+                <span class="bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full">
+                  وضع التسميع: اقرئي المقطع غيباً ثم اضغطي زر «كشف للتحقق»
+                </span>
+              </div>
+
+              <div id="bigSegmentDisplay" class="quran-text text-3xl sm:text-4xl md:text-5xl font-bold text-brand-emeraldDark py-2 transition-all">
+                هُوَ الَّذِي يُرِيكُمُ الْبَرْقَ
+              </div>
+
+              <!-- زر الكشف/الإخفاء في وضع التسميع المتدرج -->
+              <div id="recallControls" class="hidden mt-3 flex items-center justify-center gap-2">
+                <button id="toggleRevealBtn" onclick="toggleRevealCurrent()" class="bg-brand-emeraldDark hover:bg-brand-emerald text-white font-bold px-4 py-2 rounded-xl text-sm transition">
+                  كشف للتحقق
+                </button>
+              </div>
+            </div>
+
+            <!-- التجزئة البصرية للوحدات الصوتية (ملونة بلونين متناوبين) -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs sm:text-sm font-extrabold text-brand-emeraldDark flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-brand-gold"></span>
+                  التجزئة البصرية للوحدات الصوتية (ألوان متناوبة لضبط النطق ومنع استبدال الأحرف):
+                </span>
+              </div>
+              <div id="syllablesContainer" class="flex flex-wrap items-center justify-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <!-- يتم توليد البطاقات الصوتية عبر JS -->
+              </div>
+            </div>
+
+            <!-- التنبيه التجويدي وضبط مخرج الحرف -->
+            <div class="bg-emerald-50/80 border-r-4 border-brand-emerald rounded-xl p-3.5">
+              <div class="flex items-start gap-2.5">
+                <div class="w-7 h-7 rounded-lg bg-brand-emerald text-white flex items-center justify-center shrink-0 mt-0.5 font-bold text-sm">!</div>
+                <div>
+                  <h4 id="tajweedTitle" class="font-extrabold text-brand-emeraldDark text-sm mb-1">التنبيه التجويدي وضبط المخرج:</h4>
+                  <p id="tajweedDesc" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- زر تأكيد إتقان الإصبع الحالي -->
+          <div class="pt-4 mt-4 border-t border-stone-100">
+            <button id="markMasteredBtn" onclick="toggleMasterCurrent()" class="w-full py-3 px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition shadow-sm bg-brand-emerald hover:bg-brand-emeraldDark text-white">
+              <span>✓</span>
+              <span id="markMasteredLabel">أتقنتُ هذا الإصبع (تثبيت الحفظ)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- منطقة الوضع (3): اختبار الترتيب الحركي على الأصابع الخمسة -->
+        <div id="quizPanel" class="hidden bg-white rounded-2xl shadow-sm border border-stone-200 p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-extrabold text-brand-emeraldDark text-base sm:text-lg">اختبار الترتيب الحركي على الأصابع</h3>
+                <p class="text-xs text-slate-500">اختاري البطاقات بالترتيب الصحيح من الإصبع (١) الإبهام إلى (٥) الخنصر</p>
+              </div>
+              <button onclick="resetQuiz()" class="text-xs bg-stone-100 hover:bg-stone-200 text-brand-emeraldDark font-bold px-3 py-1.5 rounded-lg transition">
+                إعادة خلط البطاقات
+              </button>
+            </div>
+
+            <div id="quizPromptBox" class="bg-brand-goldLight border border-amber-300 rounded-xl p-3 text-center mb-4">
+              <span class="text-xs font-bold text-amber-900 block">المطلوب الآن وضعه على:</span>
+              <span id="quizTargetFingerText" class="text-base sm:text-lg font-extrabold text-brand-emeraldDark">الإصبع (١): الإبهام</span>
+            </div>
+
+            <div id="quizOptionsGrid" class="grid grid-cols-1 gap-2.5 mb-4">
+              <!-- يتم توليد البطاقات المبعثرة عشوائياً عبر JS -->
+            </div>
+
+            <div id="quizFeedback" class="hidden rounded-xl p-3 text-center font-bold text-sm"></div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs text-slate-600 text-center">
+            تلميح: استخدمي أصابع يدك اليمنى فعلياً أثناء الاختيار لربط الحركة بالذاكرة البصرية.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- لوحة المتابعة السفلية -->
+  <footer class="bg-white border-t border-stone-200 shadow-inner mt-2">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        
+        <!-- مؤشر الإنجاز للصفحة الحالية والآيات الأربع -->
+        <div class="w-full md:w-3/5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="text-brand-emeraldDark">إتقان أصابع الصفحة الحالية:</span>
+              <span id="progressText" class="text-brand-emerald font-extrabold">٠ من ٥ أصابع (٠٪)</span>
+            </div>
+            <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden p-0.5">
+              <div id="progressBar" class="h-full bg-brand-emerald rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="text-brand-emeraldDark">الإنجاز الكلي (الآيات ١٢ - ١٥):</span>
+              <span id="totalProgressText" class="text-amber-700 font-extrabold">٠ من ٢٠ إصبعاً (٠٪)</span>
+            </div>
+            <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden p-0.5">
+              <div id="totalProgressBar" class="h-full bg-brand-gold rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- أزرار الإجراءات النهائية -->
+        <div class="w-full md:w-auto flex flex-wrap items-center justify-center gap-2.5">
+          <button onclick="resetCurrentPageProgress()" class="flex-1 sm:flex-none bg-stone-100 hover:bg-stone-200 text-brand-emeraldDark font-bold py-2.5 px-4 rounded-xl text-sm transition">
+            إعادة تسميع الصفحة
+          </button>
+          <button onclick="celebrateCompletion()" class="flex-1 sm:flex-none bg-gradient-to-l from-brand-emeraldDark to-brand-emerald hover:opacity-95 text-white font-extrabold py-2.5 px-5 rounded-xl text-sm shadow transition flex items-center justify-center gap-2">
+            <span>★</span>
+            <span>إتمام التلاوة</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- نافذة التهنئة والتعزيز الإيجابي -->
+  <div id="celebrationModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 text-center shadow-2xl border-2 border-brand-gold transform transition-all">
+      <div class="w-16 h-16 rounded-full bg-brand-goldLight border-2 border-brand-gold text-brand-gold flex items-center justify-center mx-auto mb-3 text-3xl shadow-sm">
+        ★
+      </div>
+      <h3 id="modalTitle" class="text-xl sm:text-2xl font-extrabold text-brand-emeraldDark mb-2">أحسنتِ يا بطلة التلاوة!</h3>
+      <p id="modalMessage" class="text-sm sm:text-base text-slate-600 leading-relaxed mb-4">
+        لقد أتممتِ تجزئة وحفظ الآية بنجاح على أصابع يدكِ الخمسة.
+      </p>
+      <div class="bg-brand-ivory border border-amber-200 rounded-2xl p-3 mb-5">
+        <p id="modalVerseBox" class="quran-text text-xl font-bold text-brand-emeraldDark"></p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeModal()" class="flex-1 bg-stone-100 hover:bg-stone-200 text-brand-emeraldDark font-bold py-3 rounded-xl text-sm transition">
+          البقاء في الصفحة
+        </button>
+        <button id="modalNextPageBtn" onclick="goNextFromModal()" class="flex-1 bg-brand-emerald hover:bg-brand-emeraldDark text-white font-extrabold py-3 rounded-xl text-sm transition shadow">
+          الانتقال للآية التالية ←
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. بيانات الصفحات الأربع (سورة الرعد: الآيات ١٢ - ١٥) وتوزيع الأصابع الخمسة
+    // =========================================================================
+    const pagesData = [
+      {
+        pageIndex: 0,
+        verseNum: 12,
+        verseNumAr: '١٢',
+        themeHint: 'دلائل قدرة الله في البرق والسحاب الثقال',
+        fullVerse: 'هُوَ الَّذِي يُرِيكُمُ الْبَرْقَ خَوْفًا وَطَمَعًا وَيُنْشِئُ السَّحَابَ الثِّقَالَ',
+        surahAyahCode: '013012', // سورة 013 آية 012
+        fingers: [
+          {
+            id: 0,
+            numAr: '١',
+            fingerName: 'الإبهام',
+            shortLabel: 'هُوَ الَّذِي يُرِيكُمُ الْبَرْقَ',
+            text: 'هُوَ الَّذِي يُرِيكُمُ الْبَرْقَ',
+            coloredHtml: '<span class="text-brand-emeraldDark">هُوَ</span> <span class="text-brand-gold">الَّذِي</span> <span class="text-brand-emeraldDark">يُرِيكُمُ</span> <span class="text-brand-gold">الْبَرْقَ</span>',
+            syllables: [
+              { text: 'هُوَ', hint: 'ضم الهاء' },
+              { text: 'الَّذِي', hint: 'طرف اللسان في الذال' },
+              { text: 'يُرِيكُمُ', hint: 'ضم الياء وترقيق الراء' },
+              { text: 'الْبَرْقَ', hint: 'تفخيم الراء والقاف' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ١ — الإبهام):',
+            tajweedDesc: 'أخرجي طرف اللسان في حرف (الذال) من «الَّذِي»، وأتمّي ضم (الياء) مع ترقيق (الراء) المكسورة في «يُرِيكُمُ»، ثم فخّمي (الراء) الساكنة و(القاف) في «الْبَرْقَ».'
+          },
+          {
+            id: 1,
+            numAr: '٢',
+            fingerName: 'السبابة',
+            shortLabel: 'خَوْفًا وَطَمَعًا',
+            text: 'خَوْفًا وَطَمَعًا',
+            coloredHtml: '<span class="text-brand-emeraldDark">خَوْفًا</span> <span class="text-brand-gold">وَطَمَعًا</span>',
+            syllables: [
+              { text: 'خَوْ', hint: 'واو لين ساكنة' },
+              { text: 'فًا وَ', hint: 'إدغام بغنة حركتين' },
+              { text: 'طَـ', hint: 'تفخيم الطاء' },
+              { text: 'مَعًا', hint: 'ترقيق الميم والعين' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٢ — السبابة):',
+            tajweedDesc: 'انتبهي لإدغام التنوين في الواو بغنة بمقدار حركتين في «خَوْفًا وَطَمَعًا»، واحذري من تفخيم (الميم) لمجاورتها لحرف (الطاء) المفخم في «وَطَمَعًا».'
+          },
+          {
+            id: 2,
+            numAr: '٣',
+            fingerName: 'الوسطى',
+            shortLabel: 'وَيُنْشِئُ السَّحَابَ الثِّقَالَ',
+            text: 'وَيُنْشِئُ السَّحَابَ الثِّقَالَ',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَيُنْشِئُ</span> <span class="text-brand-gold">السَّحَابَ</span> <span class="text-brand-emeraldDark">الثِّقَالَ</span>',
+            syllables: [
+              { text: 'وَيُنْشِئُ', hint: 'إخفاء النون + همزة مضمومة' },
+              { text: 'السَّحَابَ', hint: 'لام شمسية مدغمة في السين' },
+              { text: 'الثِّقَالَ', hint: 'لام شمسية + تفخيم القاف' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٣ — الوسطى):',
+            tajweedDesc: 'أخفي النون الساكنة عند (الشين) بغنة مرققة، وحققي الهمزة المضمومة في «وَيُنْشِئُ»، وأدغمي اللام الشمسية في السين من «السَّحَابَ» وفي الثاء من «الثِّقَالَ».'
+          },
+          {
+            id: 3,
+            numAr: '٤',
+            fingerName: 'البنصر',
+            shortLabel: 'الوقف التام والتثبيت',
+            text: 'الوقف التام وتثبيت المقطع الأول',
+            coloredHtml: '<span class="text-brand-emeraldDark">الوقف التام على:</span> <span class="text-brand-gold">﴿ الثِّقَالَ ﴾</span>',
+            syllables: [
+              { text: 'مد عارض للسكون', hint: '٢ أو ٤ أو ٦ حركات' },
+              { text: 'تسكين اللام', hint: 'الوقوف على لام ساكنة' },
+              { text: 'نَفَس مريح', hint: 'استعداد للآية ١٣' }
+            ],
+            tajweedTitle: 'مهارة الوقف والتثبيت (الإصبع ٤ — البنصر):',
+            tajweedDesc: 'رأس الآية (١٢) وقف تام؛ قفي على كلمة «الثِّقَالَ» بإسكان اللام ومد الألف قبلها مداً عارضاً للسكون (٢ أو ٤ أو ٦ حركات) مع أخذ نفس هادئ لتثبيت المعنى.'
+          },
+          {
+            id: 4,
+            numAr: '٥',
+            fingerName: 'الخنصر',
+            shortLabel: 'ربط الآية (١٢) كاملة',
+            text: 'هُوَ الَّذِي يُرِيكُمُ الْبَرْقَ خَوْفًا وَطَمَعًا وَيُنْشِئُ السَّحَابَ الثِّقَالَ',
+            coloredHtml: '<span class="text-brand-emeraldDark">هُوَ الَّذِي يُرِيكُمُ الْبَرْقَ</span> <span class="text-brand-gold">خَوْفًا وَطَمَعًا</span> <span class="text-brand-emeraldDark">وَيُنْشِئُ السَّحَابَ الثِّقَالَ</span>',
+            syllables: [
+              { text: 'الإبهام (١)', hint: 'هُوَ الَّذِي يُرِيكُمُ الْبَرْقَ' },
+              { text: 'السبابة (٢)', hint: 'خَوْفًا وَطَمَعًا' },
+              { text: 'الوسطى (٣)', hint: 'وَيُنْشِئُ السَّحَابَ الثِّقَالَ' }
+            ],
+            tajweedTitle: 'الربط المتصل للآية كاملة (الإصبع ٥ — الخنصر):',
+            tajweedDesc: 'اقرئي الآية (١٢) كاملةً بنفس واحد أو بوقف لطيف مع تحريك أصابعكِ الثلاثة الأولى بالتتابع لربط الحفظ البصري والسمعي والحركي.'
+          }
+        ]
+      },
+      {
+        pageIndex: 1,
+        verseNum: 13,
+        verseNumAr: '١٣',
+        themeHint: 'تسبيح الرعد والملائكة وقوة الله وعظمته',
+        fullVerse: 'وَيُسَبِّحُ الرَّعْدُ بِحَمْدِهِ وَالْمَلَائِكَةُ مِنْ خِيفَتِهِ وَيُرْسِلُ الصَّوَاعِقَ فَيُصِيبُ بِهَا مَنْ يَشَاءُ وَهُمْ يُجَادِلُونَ فِي اللَّهِ وَهُوَ شَدِيدُ الْمِحَالِ',
+        surahAyahCode: '013013',
+        fingers: [
+          {
+            id: 0,
+            numAr: '١',
+            fingerName: 'الإبهام',
+            shortLabel: 'وَيُسَبِّحُ الرَّعْدُ بِحَمْدِهِ',
+            text: 'وَيُسَبِّحُ الرَّعْدُ بِحَمْدِهِ',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَيُسَبِّحُ</span> <span class="text-brand-gold">الرَّعْدُ</span> <span class="text-brand-emeraldDark">بِحَمْدِهِ</span>',
+            syllables: [
+              { text: 'وَيُسَبِّحُ', hint: 'تشديد الباء المكسورة' },
+              { text: 'الرَّعْدُ', hint: 'لام شمسية + تفخيم الراء' },
+              { text: 'بِحَمْدِهِ', hint: 'صلة صغرى حركتين عند الوصل' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ١ — الإبهام):',
+            tajweedDesc: 'أحكمي كسر الباء المشددة في «وَيُسَبِّحُ»، وفخّمي الراء المفتوحة في «الرَّعْدُ» مع توسط العين الساكنة، ومدّي هاء الضمير في «بِحَمْدِهِ» حركتين عند الوصل.'
+          },
+          {
+            id: 1,
+            numAr: '٢',
+            fingerName: 'السبابة',
+            shortLabel: 'وَالْمَلَائِكَةُ مِنْ خِيفَتِهِ',
+            text: 'وَالْمَلَائِكَةُ مِنْ خِيفَتِهِ',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَالْمَلَائِكَةُ</span> <span class="text-brand-gold">مِنْ خِيفَتِهِ</span>',
+            syllables: [
+              { text: 'وَالْمَلَائِكَةُ', hint: 'مد واجب متصل (٤-٥ حركات)' },
+              { text: 'مِنْ خِيفَتِهِ', hint: 'إظهار حلقي للنون عند الخاء' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٢ — السبابة):',
+            tajweedDesc: 'مدّي الألف في «وَالْمَلَائِكَةُ» مداً واجباً متصلاً (٤ أو ٥ حركات)، وأظهري النون الساكنة إظهاراً حلقياً واضحاً دون غنة زائدة عند حرف (الخاء) في «مِنْ خِيفَتِهِ».'
+          },
+          {
+            id: 2,
+            numAr: '٣',
+            fingerName: 'الوسطى',
+            shortLabel: 'وَيُرْسِلُ الصَّوَاعِقَ فَيُصِيبُ بِهَا مَنْ يَشَاءُ',
+            text: 'وَيُرْسِلُ الصَّوَاعِقَ فَيُصِيبُ بِهَا مَنْ يَشَاءُ',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَيُرْسِلُ الصَّوَاعِقَ</span> <span class="text-brand-gold">فَيُصِيبُ بِهَا</span> <span class="text-brand-emeraldDark">مَنْ يَشَاءُ</span>',
+            syllables: [
+              { text: 'وَيُرْسِلُ', hint: 'تفخيم الراء الساكنة بعد ضم' },
+              { text: 'الصَّوَاعِقَ', hint: 'تفخيم الصاد والقاف وترقيق الواو' },
+              { text: 'مَنْ يَشَاءُ', hint: 'إدغام بغنة + مد واجب متصل' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٣ — الوسطى):',
+            tajweedDesc: 'رقّقي الواو والألف في «الصَّوَاعِقَ» رغم وقوعهما بين مفخمين (الصاد والقاف)، وأدغمي النون في الياء بغنة في «مَنْ يَشَاءُ» مع المد الواجب المتصل.'
+          },
+          {
+            id: 3,
+            numAr: '٤',
+            fingerName: 'البنصر',
+            shortLabel: 'وَهُمْ يُجَادِلُونَ فِي اللَّهِ',
+            text: 'وَهُمْ يُجَادِلُونَ فِي اللَّهِ',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَهُمْ يُجَادِلُونَ</span> <span class="text-brand-gold">فِي اللَّهِ</span>',
+            syllables: [
+              { text: 'وَهُمْ يُجَادِلُونَ', hint: 'إظهار شفوي للميم الساكنة' },
+              { text: 'فِي اللَّهِ', hint: 'ترقيق لام لفظ الجلالة بعد كسر' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٤ — البنصر):',
+            tajweedDesc: 'انتبهي لترقيق لام لفظ الجلالة في «فِي اللَّهِ» لأنها سُبقت بياء مكسورة، وحافظي على إظهار الميم الساكنة في «وَهُمْ».'
+          },
+          {
+            id: 4,
+            numAr: '٥',
+            fingerName: 'الخنصر',
+            shortLabel: 'وَهُوَ شَدِيدُ الْمِحَالِ',
+            text: 'وَهُوَ شَدِيدُ الْمِحَالِ',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَهُوَ</span> <span class="text-brand-gold">شَدِيدُ</span> <span class="text-brand-emeraldDark">الْمِحَالِ</span>',
+            syllables: [
+              { text: 'وَهُوَ', hint: 'إسكان الهاء وسط الكلمة' },
+              { text: 'شَدِيدُ', hint: 'مد طبيعي بالياء' },
+              { text: 'الْمِحَالِ', hint: 'مد عارض للسكون عند الوقف' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٥ — الخنصر):',
+            tajweedDesc: 'أحكمي كسر الميم ووضوح الحاء المرققة في «الْمِحَالِ»، وقفي عليها بمد عارض للسكون مع إسكان اللام.'
+          }
+        ]
+      },
+      {
+        pageIndex: 2,
+        verseNum: 14,
+        verseNumAr: '١٤',
+        themeHint: 'إخلاص الدعاء لله وحده وضرب المثل لبطلان دعاء غيره',
+        fullVerse: 'لَهُ دَعْوَةُ الْحَقِّ وَالَّذِينَ يَدْعُونَ مِنْ دُونِهِ لَا يَسْتَجِيبُونَ لَهُمْ بِشَيْءٍ إِلَّا كَبَاسِطِ كَفَّيْهِ إِلَى الْمَاءِ لِيَبْلُغَ فَاهُ وَمَا هُوَ بِبَالِغِهِ وَمَا دُعَاءُ الْكَافِرِينَ إِلَّا فِي ضَلَالٍ',
+        surahAyahCode: '013014',
+        fingers: [
+          {
+            id: 0,
+            numAr: '١',
+            fingerName: 'الإبهام',
+            shortLabel: 'لَهُ دَعْوَةُ الْحَقِّ',
+            text: 'لَهُ دَعْوَةُ الْحَقِّ',
+            coloredHtml: '<span class="text-brand-emeraldDark">لَهُ</span> <span class="text-brand-gold">دَعْوَةُ</span> <span class="text-brand-emeraldDark">الْحَقِّ</span>',
+            syllables: [
+              { text: 'لَهُ', hint: 'مد صلة صغرى حركتين' },
+              { text: 'دَعْوَةُ', hint: 'توسط العين الساكنة' },
+              { text: 'الْحَقِّ', hint: 'تفخيم القاف المشددة' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ١ — الإبهام):',
+            tajweedDesc: 'أعطِ حرف (العين) الساكن في «دَعْوَةُ» زمن التوسط دون قلقلة، وإذا وقفتِ على «الْحَقِّ» فالقاف مشددة موقوف عليها بقلقلة كبرى.'
+          },
+          {
+            id: 1,
+            numAr: '٢',
+            fingerName: 'السبابة',
+            shortLabel: 'وَالَّذِينَ يَدْعُونَ مِنْ دُونِهِ لَا يَسْتَجِيبُونَ لَهُمْ بِشَيْءٍ',
+            text: 'وَالَّذِينَ يَدْعُونَ مِنْ دُونِهِ لَا يَسْتَجِيبُونَ لَهُمْ بِشَيْءٍ',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَالَّذِينَ يَدْعُونَ</span> <span class="text-brand-gold">مِنْ دُونِهِ</span> <span class="text-brand-emeraldDark">لَا يَسْتَجِيبُونَ لَهُمْ بِشَيْءٍ</span>',
+            syllables: [
+              { text: 'يَدْعُونَ', hint: 'قلقلة الدال الساكنة' },
+              { text: 'مِنْ دُونِهِ', hint: 'إخفاء حقيقي للنون عند الدال' },
+              { text: 'لَهُمْ بِشَيْءٍ', hint: 'إخفاء شفوي للميم عند الباء' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٢ — السبابة):',
+            tajweedDesc: 'قلقلي (الدال) الساكنة في «يَدْعُونَ»، وأخفي النون عند الدال في «مِنْ دُونِهِ»، وأخفي الميم الساكنة عند الباء بغنة في «لَهُمْ بِشَيْءٍ».'
+          },
+          {
+            id: 2,
+            numAr: '٣',
+            fingerName: 'الوسطى',
+            shortLabel: 'إِلَّا كَبَاسِطِ كَفَّيْهِ إِلَى الْمَاءِ لِيَبْلُغَ فَاهُ',
+            text: 'إِلَّا كَبَاسِطِ كَفَّيْهِ إِلَى الْمَاءِ لِيَبْلُغَ فَاهُ',
+            coloredHtml: '<span class="text-brand-emeraldDark">إِلَّا كَبَاسِطِ كَفَّيْهِ</span> <span class="text-brand-gold">إِلَى الْمَاءِ</span> <span class="text-brand-emeraldDark">لِيَبْلُغَ فَاهُ</span>',
+            syllables: [
+              { text: 'كَبَاسِطِ', hint: 'ترقيق السين وتفخيم الطاء' },
+              { text: 'إِلَى الْمَاءِ', hint: 'مد واجب متصل (٤-٥ حركات)' },
+              { text: 'لِيَبْلُغَ فَاهُ', hint: 'قلقلة الباء الساكنة' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٣ — الوسطى):',
+            tajweedDesc: 'انتبهي لترقيق السين في «كَبَاسِطِ» حتى لا تنقلب صاداً بسبب الطاء، وقلقلي الباء الساكنة في «لِيَبْلُغَ».'
+          },
+          {
+            id: 3,
+            numAr: '٤',
+            fingerName: 'البنصر',
+            shortLabel: 'وَمَا هُوَ بِبَالِغِهِ',
+            text: 'وَمَا هُوَ بِبَالِغِهِ',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَمَا هُوَ</span> <span class="text-brand-gold">بِبَالِغِهِ</span>',
+            syllables: [
+              { text: 'وَمَا هُوَ', hint: 'مد طبيعي في الألف' },
+              { text: 'بِبَالِغِهِ', hint: 'كسر الباءين واللام والغين' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٤ — البنصر):',
+            tajweedDesc: 'أتمّي الحركات المتتالية للكسر في «بِبَالِغِهِ»، مع مد هاء الضمير حركتين (صلة صغرى) عند وصلها بما بعدها.'
+          },
+          {
+            id: 4,
+            numAr: '٥',
+            fingerName: 'الخنصر',
+            shortLabel: 'وَمَا دُعَاءُ الْكَافِرِينَ إِلَّا فِي ضَلَالٍ',
+            text: 'وَمَا دُعَاءُ الْكَافِرِينَ إِلَّا فِي ضَلَالٍ',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَمَا دُعَاءُ</span> <span class="text-brand-gold">الْكَافِرِينَ</span> <span class="text-brand-emeraldDark">إِلَّا فِي ضَلَالٍ</span>',
+            syllables: [
+              { text: 'دُعَاءُ', hint: 'مد واجب متصل' },
+              { text: 'الْكَافِرِينَ', hint: 'ترقيق الراء المكسورة' },
+              { text: 'ضَلَالٍ', hint: 'تفخيم الضاد وترقيق اللام' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٥ — الخنصر):',
+            tajweedDesc: 'رقّقي الراء المكسورة في «الْكَافِرِينَ»، وفخّمي الضاد مع ترقيق اللام بعدها في «ضَلَالٍ».'
+          }
+        ]
+      },
+      {
+        pageIndex: 3,
+        verseNum: 15,
+        verseNumAr: '١٥',
+        themeHint: 'سجود الكائنات والظلال لله طوعاً وكرهاً (موضع سجدة تلاوة)',
+        fullVerse: 'وَلِلَّهِ يَسْجُدُ مَنْ فِي السَّمَاوَاتِ وَالْأَرْضِ طَوْعًا وَكَرْهًا وَظِلَالُهُمْ بِالْغُدُوِّ وَالْآصَالِ ۩',
+        surahAyahCode: '013015',
+        fingers: [
+          {
+            id: 0,
+            numAr: '١',
+            fingerName: 'الإبهام',
+            shortLabel: 'وَلِلَّهِ يَسْجُدُ مَنْ فِي السَّمَاوَاتِ وَالْأَرْضِ',
+            text: 'وَلِلَّهِ يَسْجُدُ مَنْ فِي السَّمَاوَاتِ وَالْأَرْضِ',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَلِلَّهِ يَسْجُدُ</span> <span class="text-brand-gold">مَنْ فِي</span> <span class="text-brand-emeraldDark">السَّمَاوَاتِ وَالْأَرْضِ</span>',
+            syllables: [
+              { text: 'وَلِلَّهِ', hint: 'ترقيق لام لفظ الجلالة' },
+              { text: 'مَنْ فِي', hint: 'إخفاء النون عند الفاء' },
+              { text: 'وَالْأَرْضِ', hint: 'تفخيم الراء والضاد' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ١ — الإبهام):',
+            tajweedDesc: 'رقّقي لام لفظ الجلالة في «وَلِلَّهِ»، وأخفي النون الساكنة عند (الفاء) في «مَنْ فِي»، وفخّمي (الراء) الساكنة و(الضاد) مع ترقيق الهمزة في «وَالْأَرْضِ».'
+          },
+          {
+            id: 1,
+            numAr: '٢',
+            fingerName: 'السبابة',
+            shortLabel: 'طَوْعًا وَكَرْهًا',
+            text: 'طَوْعًا وَكَرْهًا',
+            coloredHtml: '<span class="text-brand-emeraldDark">طَوْعًا</span> <span class="text-brand-gold">وَكَرْهًا</span>',
+            syllables: [
+              { text: 'طَوْ', hint: 'تفخيم الطاء + واو لين' },
+              { text: 'عًا وَ', hint: 'إدغام بغنة حركتين' },
+              { text: 'كَرْهًا', hint: 'تفخيم الراء الساكنة بعد فتح' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٢ — السبابة):',
+            tajweedDesc: 'أدغمي التنوين في الواو بغنة حركتين في «طَوْعًا وَكَرْهًا»، وفخّمي الراء الساكنة في «وَكَرْهًا» مع بيان الهاء الساكنة همساً ورخاوة.'
+          },
+          {
+            id: 2,
+            numAr: '٣',
+            fingerName: 'الوسطى',
+            shortLabel: 'وَظِلَالُهُمْ بِالْغُدُوِّ وَالْآصَالِ ۩',
+            text: 'وَظِلَالُهُمْ بِالْغُدُوِّ وَالْآصَالِ ۩',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَظِلَالُهُمْ</span> <span class="text-brand-gold">بِالْغُدُوِّ</span> <span class="text-brand-emeraldDark">وَالْآصَالِ ۩</span>',
+            syllables: [
+              { text: 'وَظِلَالُهُمْ بِـ', hint: 'إخفاء شفوي للميم عند الباء' },
+              { text: 'بِالْغُدُوِّ', hint: 'نبر الواو المشددة المكسورة' },
+              { text: 'وَالْآصَالِ', hint: 'مد بدل + تفخيم الصاد' }
+            ],
+            tajweedTitle: 'التنبيه التجويدي (الإصبع ٣ — الوسطى):',
+            tajweedDesc: 'أخفي الميم الساكنة عند الباء بغنة في «وَظِلَالُهُمْ بِالْغُدُوِّ»، وشدّدي الواو المكسورة في «بِالْغُدُوِّ»، ثم مدّي الهمزة مد بدل حركتين في «وَالْآصَالِ».'
+          },
+          {
+            id: 3,
+            numAr: '٤',
+            fingerName: 'البنصر',
+            shortLabel: 'موضع سجدة التلاوة والوقف الحسن',
+            text: 'تنبيه: موضع سجدة تلاوة ۩ والوقف الحسن',
+            coloredHtml: '<span class="text-brand-gold">۩ موضع سجدة تلاوة</span> <span class="text-brand-emeraldDark">ووقف حسن على ﴿ وَالْآصَالِ ﴾</span>',
+            syllables: [
+              { text: 'علامة السجدة ۩', hint: 'سنة مؤكدة عند التلاوة' },
+              { text: 'الوقف الحسن', hint: 'إتمام المعنى عند رأس الآية' },
+              { text: 'دعاء السجود', hint: 'سجد وجهي للذي خلقه...' }
+            ],
+            tajweedTitle: 'أحكام التلاوة (الإصبع ٤ — البنصر):',
+            tajweedDesc: 'عند كلمة «وَالْآصَالِ ۩» موضع سجدة تلاوة مسنونة؛ قفي وقفاً حسناً على رأس الآية واسجدي سجدة التلاوة مع التكبير والدعاء المأثور.'
+          },
+          {
+            id: 4,
+            numAr: '٥',
+            fingerName: 'الخنصر',
+            shortLabel: 'ربط الآية (١٥) كاملة',
+            text: 'وَلِلَّهِ يَسْجُدُ مَنْ فِي السَّمَاوَاتِ وَالْأَرْضِ طَوْعًا وَكَرْهًا وَظِلَالُهُمْ بِالْغُدُوِّ وَالْآصَالِ ۩',
+            coloredHtml: '<span class="text-brand-emeraldDark">وَلِلَّهِ يَسْجُدُ مَنْ فِي السَّمَاوَاتِ وَالْأَرْضِ</span> <span class="text-brand-gold">طَوْعًا وَكَرْهًا</span> <span class="text-brand-emeraldDark">وَظِلَالُهُمْ بِالْغُدُوِّ وَالْآصَالِ ۩</span>',
+            syllables: [
+              { text: 'الإبهام (١)', hint: 'وَلِلَّهِ يَسْجُدُ مَنْ فِي السَّمَاوَاتِ وَالْأَرْضِ' },
+              { text: 'السبابة (٢)', hint: 'طَوْعًا وَكَرْهًا' },
+              { text: 'الوسطى (٣)', hint: 'وَظِلَالُهُمْ بِالْغُدُوِّ وَالْآصَالِ ۩' }
+            ],
+            tajweedTitle: 'الربط المتصل للآية كاملة (الإصبع ٥ — الخنصر):',
+            tajweedDesc: 'رتّلي الآية (١٥) كاملةً بتأنٍّ وخشوع مع تتبع أصابع يدكِ الخمسة حتى موضع السجدة المباركة.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. إدارة حالة التطبيق والتخزين المحلي (IndexedDB + localStorage)
+    // =========================================================================
+    let currentPageIdx = 0;
+    let currentFingerIdx = 0;
+    let currentMode = 1; // 1: استكشاف، 2: تسميع متدرج، 3: اختبار ترتيب
+    let revealedInRecall = false;
+
+    // حفظ الأصابع المتقنة لكل صفحة (4 مجموعات)
+    const masteredByPage = [new Set(), new Set(), new Set(), new Set()];
+
+    // حالة اختبار الترتيب الحركي
+    let quizStep = 0;
+    let quizCompleted = false;
+
+    // إعدادات الصوت البشري وتوقيتات الأصابع
+    // customTimings[pageIdx][fingerIdx] = { start: number|null, end: number|null }
+    let customTimings = loadSavedTimings();
+    let activeSegmentStopTime = null;
+    let audioSourceMode = 'ayah_stream'; // 'local_file' | 'ayah_stream' | 'surah_stream'
+    let localAudioBlobUrl = null;
+    let localAudioFileName = '';
+
+    const audioEl = document.getElementById('humanAudioPlayer');
+
+    function loadSavedTimings() {
+      try {
+        const raw = localStorage.getItem('raad_finger_timings_v1');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return Array.from({ length: 4 }, () =>
+        Array.from({ length: 5 }, () => ({ start: null, end: null }))
+      );
+    }
+
+    function saveTimingsToStorage() {
+      try {
+        localStorage.setItem('raad_finger_timings_v1', JSON.stringify(customTimings));
+      } catch (e) {}
+    }
+
+    // تخزين ملف MP3/M4A المرفوع من جهاز المعلمة في IndexedDB ليبقى محفوظاً بعد إغلاق المتصفح
+    const DB_NAME = 'RaadQuranAudioDB';
+    const STORE_NAME = 'audioFiles';
+
+    function openAudioDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject('IndexedDB not supported');
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function saveLocalAudioToDB(file) {
+      try {
+        const db = await openAudioDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put({ blob: file, name: file.name }, 'islam_sobhi_raad');
+      } catch (e) {
+        console.warn('تعذر حفظ الصوت في IndexedDB:', e);
+      }
+    }
+
+    async function loadLocalAudioFromDB() {
+      try {
+        const db = await openAudioDB();
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('islam_sobhi_raad');
+        req.onsuccess = () => {
+          if (req.result && req.result.blob) {
+            localAudioBlobUrl = URL.createObjectURL(req.result.blob);
+            localAudioFileName = req.result.name || 'تلاوة إسلام صبحي المحفوظة';
+            audioSourceMode = 'local_file';
+            applyAudioSourceForCurrentPage(false);
+          } else {
+            applyAudioSourceForCurrentPage(false);
+          }
+        };
+        req.onerror = () => applyAudioSourceForCurrentPage(false);
+      } catch (e) {
+        applyAudioSourceForCurrentPage(false);
+      }
+    }
+
+    // =========================================================================
+    // 3. إدارة مشغّل التلاوة البشرية (إسلام صبحي + ملف المعلمة + آية بآية)
+    // =========================================================================
+    function handleLocalAudioUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (localAudioBlobUrl) URL.revokeObjectURL(localAudioBlobUrl);
+      localAudioBlobUrl = URL.createObjectURL(file);
+      localAudioFileName = file.name;
+      audioSourceMode = 'local_file';
+      saveLocalAudioToDB(file);
+      applyAudioSourceForCurrentPage(true);
+    }
+
+    function cycleAudioSource() {
+      if (localAudioBlobUrl) {
+        audioSourceMode = audioSourceMode === 'local_file' ? 'ayah_stream' : 'local_file';
+      } else {
+        audioSourceMode = audioSourceMode === 'ayah_stream' ? 'surah_stream' : 'ayah_stream';
+      }
+      applyAudioSourceForCurrentPage(false);
+    }
+
+    function applyAudioSourceForCurrentPage(autoPlay) {
+      const page = pagesData[currentPageIdx];
+      const label = document.getElementById('audioSourceLabel');
+      activeSegmentStopTime = null;
+
+      if (audioSourceMode === 'local_file' && localAudioBlobUrl) {
+        if (audioEl.src !== localAudioBlobUrl) {
+          audioEl.src = localAudioBlobUrl;
+        }
+        label.textContent = `ملف محفوظ: ${localAudioFileName}`;
+      } else if (audioSourceMode === 'surah_stream') {
+        // رابط مباشر لسورة الرعد بصوت القارئ إسلام صبحي
+        const surahUrl = 'https://server14.mp3quran.net/islam/Rewayat-Hafs-A-n-Assem/013.mp3';
+        if (audioEl.src !== surahUrl) {
+          audioEl.src = surahUrl;
+        }
+        label.textContent = 'إسلام صبحي (سورة الرعد كاملة - بث مباشر)';
+      } else {
+        // خيار مضمون آية بآية دقيقة لكل صفحة من آيات سورة الرعد (12-15)
+        const ayahUrl = `https://everyayah.com/data/Husary_64kbps/${page.surahAyahCode}.mp3`;
+        if (audioEl.src !== ayahUrl) {
+          audioEl.src = ayahUrl;
+        }
+        label.textContent = `تلاوة الآية (${page.verseNumAr}) مضبوطة المخارج`;
+      }
+
+      if (autoPlay) {
+        audioEl.play().catch(() => {});
+      }
+      updateTimingBadges();
+    }
+
+    function toggleMainAudio() {
+      activeSegmentStopTime = null;
+      if (audioEl.paused) {
+        if (!audioEl.src) applyAudioSourceForCurrentPage(true);
+        else audioEl.play().catch(() => {});
+      } else {
+        audioEl.pause();
+      }
+    }
+
+    // تشغيل مقطع الإصبع المحدد باستخدام التوقيت المثبت أو تشغيل تلاوة الآية
+    function playCurrentFingerAudio() {
+      if (!audioEl.src) {
+        applyAudioSourceForCurrentPage(false);
+      }
+      const timing = customTimings[currentPageIdx][currentFingerIdx];
+      if (timing && typeof timing.start === 'number') {
+        audioEl.currentTime = timing.start;
+        activeSegmentStopTime = (typeof timing.end === 'number' && timing.end > timing.start) ? timing.end : null;
+        audioEl.play().catch(() => {});
+      } else {
+        // إذا لم تحدد المعلمة توقيتاً بعد، يشغّل تلاوة الآية الحالية من بدايتها
+        activeSegmentStopTime = null;
+        if (audioSourceMode === 'ayah_stream') {
+          audioEl.currentTime = 0;
+        }
+        audioEl.play().catch(() => {});
+      }
+    }
+
+    // أداة تحديد وتوقيت المقاطع على كل إصبع (Timing Marker)
+    function toggleTimingDrawer() {
+      const drawer = document.getElementById('timingDrawer');
+      drawer.classList.toggle('hidden');
+      updateTimingBadges();
+    }
+
+    function setFingerStartTime() {
+      const t = Number(audioEl.currentTime.toFixed(1));
+      customTimings[currentPageIdx][currentFingerIdx].start = t;
+      saveTimingsToStorage();
+      updateTimingBadges();
+    }
+
+    function setFingerEndTime() {
+      const t = Number(audioEl.currentTime.toFixed(1));
+      customTimings[currentPageIdx][currentFingerIdx].end = t;
+      saveTimingsToStorage();
+      updateTimingBadges();
+    }
+
+    function clearCurrentFingerTiming() {
+      customTimings[currentPageIdx][currentFingerIdx] = { start: null, end: null };
+      saveTimingsToStorage();
+      updateTimingBadges();
+    }
+
+    function updateTimingBadges() {
+      const finger = pagesData[currentPageIdx].fingers[currentFingerIdx];
+      const timing = customTimings[currentPageIdx][currentFingerIdx];
+      document.getElementById('timingTargetFingerName').textContent = `${finger.fingerName} (${finger.numAr})`;
+      document.getElementById('savedStartLabel').textContent = typeof timing.start === 'number' ? formatTime(timing.start) : '--:--';
+      document.getElementById('savedEndLabel').textContent = typeof timing.end === 'number' ? formatTime(timing.end) : '--:--';
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // مستمعات أحداث مشغّل الصوت
+    audioEl.addEventListener('play', () => {
+      document.getElementById('mainPlayIcon').textContent = '❚❚';
+      document.getElementById('mainPlayText').textContent = 'إيقاف مؤقت';
+    });
+
+    audioEl.addEventListener('pause', () => {
+      document.getElementById('mainPlayIcon').textContent = '▶';
+      document.getElementById('mainPlayText').textContent = 'تشغيل التلاوة';
+    });
+
+    audioEl.addEventListener('timeupdate', () => {
+      const cur = audioEl.currentTime || 0;
+      const dur = audioEl.duration || 0;
+      document.getElementById('currentTimeDisplay').textContent = formatTime(cur);
+      if (dur > 0) {
+        document.getElementById('durationDisplay').textContent = formatTime(dur);
+        document.getElementById('audioSeekBar').value = (cur / dur) * 100;
+      }
+      // التوقف التلقائي عند نهاية مقطع الإصبع المحدد
+      if (activeSegmentStopTime !== null && cur >= activeSegmentStopTime) {
+        audioEl.pause();
+        activeSegmentStopTime = null;
+      }
+    });
+
+    audioEl.addEventListener('error', () => {
+      // في حال تعذر البث المباشر للسورة كاملة، التحويل التلقائي لتلاوة الآية المضبوطة
+      if (audioSourceMode === 'surah_stream') {
+        audioSourceMode = 'ayah_stream';
+        applyAudioSourceForCurrentPage(false);
+      }
+    });
+
+    function seekAudio(percent) {
+      const dur = audioEl.duration;
+      if (dur > 0) {
+        audioEl.currentTime = (percent / 100) * dur;
+      }
+    }
+
+    // =========================================================================
+    // 4. التنقل بين الصفحات الأربع (الآيات ١٢ - ١٥) والأصابع الخمسة
+    // =========================================================================
+    function switchPage(pageIdx) {
+      if (pageIdx < 0 || pageIdx >= pagesData.length) return;
+      audioEl.pause();
+      currentPageIdx = pageIdx;
+      currentFingerIdx = 0;
+      revealedInRecall = false;
+
+      // تحديث تبويبات الصفحات العلوية
+      for (let i = 0; i < 4; i++) {
+        const tab = document.getElementById(`pageTab-${i}`);
+        if (i === pageIdx) {
+          tab.className = 'page-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-brand-gold text-brand-emeraldDark shadow';
+        } else {
+          tab.className = 'page-tab py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-white hover:bg-white/15';
+        }
+      }
+
+      applyAudioSourceForCurrentPage(false);
+
+      if (currentMode === 3) {
+        resetQuiz();
+      } else {
+        renderAll();
+      }
+    }
+
+    function nextPage() {
+      switchPage((currentPageIdx + 1) % pagesData.length);
+    }
+
+    function prevPage() {
+      switchPage((currentPageIdx - 1 + pagesData.length) % pagesData.length);
+    }
+
+    function selectFinger(idx) {
+      if (currentMode === 3) return;
+      currentFingerIdx = idx;
+      revealedInRecall = false;
+      renderAll();
+      updateTimingBadges();
+      // إذا كان هناك توقيت محفوظ لهذا الإصبع، شغّله مباشرة عند اللمس
+      const timing = customTimings[currentPageIdx][idx];
+      if (timing && typeof timing.start === 'number') {
+        playCurrentFingerAudio();
+      }
+    }
+
+    function nextFinger() {
+      if (currentMode === 3) return;
+      selectFinger((currentFingerIdx + 1) % 5);
+    }
+
+    function prevFinger() {
+      if (currentMode === 3) return;
+      selectFinger((currentFingerIdx - 1 + 5) % 5);
+    }
+
+    // =========================================================================
+    // 5. تحديث الواجهة البصرية للآية، اليد، وبطاقة التفاصيل
+    // =========================================================================
+    function renderInlineVerse() {
+      const page = pagesData[currentPageIdx];
+      document.getElementById('pageVerseBadge').textContent = `سورة الرعد — الآية (${page.verseNumAr})`;
+      document.getElementById('pageThemeHint').textContent = page.themeHint;
+      document.getElementById('verseNumberEnd').textContent = page.verseNumAr;
+      document.getElementById('palmVerseTitle').textContent = `سورة الرعد • آية (${page.verseNumAr})`;
+
+      const container = document.getElementById('verseSegmentsInline');
+      container.innerHTML = '';
+
+      // عرض مقاطع النص القرآني الفعلية للآية في الشريط العلوي
+      const textFingers = page.fingers.filter((f, i) => !( (page.verseNum === 12 || page.verseNum === 15) && (i === 3 || i === 4) ));
+      const masteredSet = masteredByPage[currentPageIdx];
+
+      textFingers.forEach((f) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          if (currentMode !== 3) selectFinger(f.id);
+        };
+        const isActive = f.id === currentFingerIdx && currentMode !== 3;
+        const isMastered = masteredSet.has(f.id);
+
+        let cls = 'px-2.5 py-0.5 rounded-xl transition-all cursor-pointer ';
+        if (currentMode === 2 && !revealedInRecall && f.id === currentFingerIdx) {
+          cls += 'bg-amber-100 text-amber-800 border border-dashed border-amber-400 text-xl sm:text-2xl';
+          btn.textContent = `[ الإصبع ${f.numAr} ]`;
+        } else if (currentMode === 2 && !isMastered && f.id !== currentFingerIdx) {
+          cls += 'bg-slate-100 text-slate-400 text-xl sm:text-2xl';
+          btn.textContent = '••••••';
+        } else {
+          if (isActive) {
+            cls += 'bg-brand-emeraldDark text-white shadow-sm scale-105';
+          } else if (isMastered) {
+            cls += 'bg-emerald-50 text-brand-emerald border border-emerald-200';
+          } else {
+            cls += 'hover:bg-amber-50 text-brand-emeraldDark';
+          }
+          btn.textContent = f.text;
+        }
+        container.appendChild(btn);
+      });
+    }
+
+    function updateHandVisuals() {
+      const page = pagesData[currentPageIdx];
+      const masteredSet = masteredByPage[currentPageIdx];
+
+      page.fingers.forEach((f, idx) => {
+        const group = document.getElementById(`finger-${idx}`);
+        const pulse = document.getElementById(`pulse-${idx}`);
+        const labelText = document.getElementById(`fingerText-${idx}`);
+
+        group.classList.remove('active', 'mastered');
+        pulse.classList.add('hidden');
+
+        if (currentMode === 3) {
+          if (idx < quizStep) {
+            group.classList.add('mastered');
+            labelText.textContent = f.shortLabel;
+          } else if (idx === quizStep && !quizCompleted) {
+            group.classList.add('active');
+            pulse.classList.remove('hidden');
+            labelText.textContent = '؟';
+          } else {
+            labelText.textContent = '•••';
+          }
+          return;
+        }
+
+        if (masteredSet.has(idx)) {
+          group.classList.add('mastered');
+        }
+        if (idx === currentFingerIdx) {
+          group.classList.add('active');
+          pulse.classList.remove('hidden');
+        }
+
+        if (currentMode === 1) {
+          labelText.textContent = f.shortLabel;
+        } else if (currentMode === 2) {
+          if (masteredSet.has(idx) || (idx === currentFingerIdx && revealedInRecall)) {
+            labelText.textContent = f.shortLabel;
+          } else {
+            labelText.textContent = `مقطع (${f.numAr})`;
+          }
+        }
+      });
+    }
+
+    function updateLearningPanel() {
+      const page = pagesData[currentPageIdx];
+      const f = page.fingers[currentFingerIdx];
+      const masteredSet = masteredByPage[currentPageIdx];
+
+      document.getElementById('currentFingerBadge').textContent = `الإصبع ${f.numAr}: ${f.fingerName}`;
+      document.getElementById('panelStepNumber').textContent = f.numAr;
+      document.getElementById('panelFingerTitle').textContent = `الإصبع (${f.numAr}): ${f.fingerName} — آية (${page.verseNumAr})`;
+      document.getElementById('tajweedTitle').textContent = f.tajweedTitle;
+      document.getElementById('tajweedDesc').textContent = f.tajweedDesc;
+
+      const bigDisplay = document.getElementById('bigSegmentDisplay');
+      const recallNotice = document.getElementById('recallMaskNotice');
+      const recallControls = document.getElementById('recallControls');
+      const toggleRevealBtn = document.getElementById('toggleRevealBtn');
+
+      if (currentMode === 2 && !revealedInRecall && !masteredSet.has(currentFingerIdx)) {
+        recallNotice.classList.remove('hidden');
+        recallControls.classList.remove('hidden');
+        toggleRevealBtn.textContent = 'كشف للتحقق';
+        bigDisplay.innerHTML = `<span class="text-slate-400 text-2xl sm:text-3xl font-sans font-bold">سمّعي مقطع (${f.fingerName}) غيباً...</span>`;
+      } else {
+        recallNotice.classList.toggle('hidden', currentMode !== 2);
+        recallControls.classList.toggle('hidden', currentMode !== 2);
+        if (currentMode === 2) {
+          toggleRevealBtn.textContent = revealedInRecall ? 'إخفاء مجدداً' : 'كشف للتحقق';
+        }
+        bigDisplay.innerHTML = f.coloredHtml;
+      }
+
+      // بناء بطاقات التجزئة البصرية بألوان متناوبة (أخضر زمردي داكن / ذهبي هادئ)
+      const sylContainer = document.getElementById('syllablesContainer');
+      sylContainer.innerHTML = '';
+      if (currentMode === 2 && !revealedInRecall && !masteredSet.has(currentFingerIdx)) {
+        sylContainer.innerHTML = '<span class="text-xs text-slate-500 py-2">تظهر التجزئة البصرية بعد محاولة التسميع أو الضغط على زر «كشف للتحقق»</span>';
+      } else {
+        f.syllables.forEach((syl, sIdx) => {
+          const isAlt = sIdx % 2 === 1;
+          const card = document.createElement('div');
+          card.className = isAlt
+            ? 'syllable-pill bg-brand-goldLight border border-amber-300 rounded-xl px-3.5 py-2 text-center'
+            : 'syllable-pill bg-brand-emeraldSoft border border-emerald-200 rounded-xl px-3.5 py-2 text-center';
+          card.innerHTML = `
+            <span class="quran-text text-xl sm:text-2xl font-bold ${isAlt ? 'text-amber-900' : 'text-brand-emeraldDark'} block leading-normal">${syl.text}</span>
+            <span class="text-[11px] ${isAlt ? 'text-amber-800' : 'text-brand-emerald'} font-bold block">${syl.hint}</span>
+          `;
+          sylContainer.appendChild(card);
+        });
+      }
+
+      // تحديث زر إتقان الإصبع
+      const masterBtn = document.getElementById('markMasteredBtn');
+      const masterLabel = document.getElementById('markMasteredLabel');
+      if (masteredSet.has(currentFingerIdx)) {
+        masterBtn.className = 'w-full py-3 px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition shadow-sm bg-emerald-100 text-brand-emeraldDark border-2 border-brand-emerald';
+        masterLabel.textContent = '✓ تم إتقان هذا الإصبع (اضغطي للإلغاء)';
+      } else {
+        masterBtn.className = 'w-full py-3 px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 transition shadow-sm bg-brand-emerald hover:bg-brand-emeraldDark text-white';
+        masterLabel.textContent = '✓ أتقنتُ هذا الإصبع (تثبيت الحفظ)';
+      }
+    }
+
+    function toggleRevealCurrent() {
+      revealedInRecall = !revealedInRecall;
+      renderAll();
+    }
+
+    function toggleMasterCurrent() {
+      const masteredSet = masteredByPage[currentPageIdx];
+      if (masteredSet.has(currentFingerIdx)) {
+        masteredSet.delete(currentFingerIdx);
+      } else {
+        masteredSet.add(currentFingerIdx);
+        if (masteredSet.size < 5 && currentFingerIdx < 4) {
+          setTimeout(() => {
+            currentFingerIdx++;
+            revealedInRecall = false;
+            renderAll();
+            updateTimingBadges();
+          }, 350);
+        }
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. أوضاع التدريب الثلاثة واختبار الترتيب الحركي
+    // =========================================================================
+    function setMode(mode) {
+      currentMode = mode;
+      revealedInRecall = false;
+
+      [1, 2, 3].forEach((m) => {
+        const btn = document.getElementById(`modeBtn${m}`);
+        if (m === mode) {
+          btn.className = 'mode-tab active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm transition-all bg-brand-emeraldDark text-white shadow';
+        } else {
+          btn.className = 'mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-bold text-sm transition-all bg-white text-brand-emeraldDark hover:bg-amber-50';
+        }
+      });
+
+      const learningPanel = document.getElementById('learningPanel');
+      const quizPanel = document.getElementById('quizPanel');
+      const handInstruction = document.getElementById('handInstruction');
+
+      if (mode === 3) {
+        learningPanel.classList.add('hidden');
+        quizPanel.classList.remove('hidden');
+        handInstruction.textContent = 'اختاري من البطاقات المبعثرة ما يناسب الإصبع المضيء بالترتيب';
+        resetQuiz();
+      } else {
+        quizPanel.classList.add('hidden');
+        learningPanel.classList.remove('hidden');
+        handInstruction.textContent = mode === 1
+          ? 'المسي كل إصبع بالترتيب من الإبهام (١) إلى الخنصر (٥)'
+          : 'حاولي تذكر مقطع كل إصبع قبل الضغط على «كشف للتحقق»';
+        renderAll();
+      }
+    }
+
+    function resetQuiz() {
+      quizStep = 0;
+      quizCompleted = false;
+      const feedback = document.getElementById('quizFeedback');
+      feedback.classList.add('hidden');
+      updateQuizTargetPrompt();
+
+      const page = pagesData[currentPageIdx];
+      const shuffled = [...page.fingers].sort(() => Math.random() - 0.5);
+      const grid = document.getElementById('quizOptionsGrid');
+      grid.innerHTML = '';
+
+      shuffled.forEach((f) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => handleQuizChoice(f.id, btn);
+        btn.className = 'quran-text text-xl sm:text-2xl font-bold bg-brand-ivory hover:bg-brand-goldLight text-brand-emeraldDark border-2 border-amber-200 hover:border-brand-gold rounded-2xl py-3 px-4 transition shadow-sm text-center';
+        btn.textContent = f.text;
+        grid.appendChild(btn);
+      });
+
+      updateHandVisuals();
+      renderInlineVerse();
+    }
+
+    function updateQuizTargetPrompt() {
+      const page = pagesData[currentPageIdx];
+      const promptBox = document.getElementById('quizTargetFingerText');
+      if (quizStep < 5) {
+        const target = page.fingers[quizStep];
+        promptBox.textContent = `الإصبع (${target.numAr}): ${target.fingerName}`;
+        document.getElementById('currentFingerBadge').textContent = `المطلوب: ${target.fingerName} (${target.numAr})`;
+      } else {
+        promptBox.textContent = 'اكتمل ترتيب جميع الأصابع الخمسة بنجاح!';
+      }
+    }
+
+    function handleQuizChoice(chosenId, btnEl) {
+      if (quizCompleted) return;
+      const page = pagesData[currentPageIdx];
+      const feedback = document.getElementById('quizFeedback');
+      feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+
+      if (chosenId === quizStep) {
+        btnEl.disabled = true;
+        btnEl.className = 'quran-text text-xl sm:text-2xl font-bold bg-emerald-100 text-emerald-900 border-2 border-brand-emerald rounded-2xl py-3 px-4 opacity-80 cursor-default text-center';
+        masteredByPage[currentPageIdx].add(chosenId);
+        updateProgress();
+
+        quizStep++;
+        updateQuizTargetPrompt();
+        updateHandVisuals();
+
+        if (quizStep === 5) {
+          quizCompleted = true;
+          feedback.classList.add('bg-emerald-100', 'text-emerald-900');
+          feedback.textContent = `ممتازة! رتّبتِ جميع مقاطع الآية (${page.verseNumAr}) على الأصابع الخمسة بدقة تامة.`;
+          setTimeout(celebrateCompletion, 500);
+        } else {
+          feedback.classList.add('bg-emerald-100', 'text-emerald-900');
+          feedback.textContent = `أحسنتِ! انتقلي الآن إلى الإصبع (${page.fingers[quizStep].numAr}): ${page.fingers[quizStep].fingerName}.`;
+        }
+      } else {
+        btnEl.classList.add('border-rose-400', 'bg-rose-50');
+        setTimeout(() => btnEl.classList.remove('border-rose-400', 'bg-rose-50'), 450);
+        feedback.classList.add('bg-rose-100', 'text-rose-900');
+        feedback.textContent = `حاولي مرة أخرى؛ تذكّري أي مقطع يأتي على الإصبع (${page.fingers[quizStep].numAr}): ${page.fingers[quizStep].fingerName}.`;
+      }
+    }
+
+    // =========================================================================
+    // 7. مؤشرات الإنجاز ونافذة التعزيز الإيجابي
+    // =========================================================================
+    function toArabicDigits(num) {
+      return String(num).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    }
+
+    function updateProgress() {
+      const pageCount = masteredByPage[currentPageIdx].size;
+      const pagePct = Math.round((pageCount / 5) * 100);
+      document.getElementById('progressText').textContent = `${toArabicDigits(pageCount)} من ٥ أصابع (${toArabicDigits(pagePct)}٪)`;
+      document.getElementById('progressBar').style.width = `${pagePct}%`;
+
+      const totalCount = masteredByPage.reduce((acc, set) => acc + set.size, 0);
+      const totalPct = Math.round((totalCount / 20) * 100);
+      document.getElementById('totalProgressText').textContent = `${toArabicDigits(totalCount)} من ٢٠ إصبعاً (${toArabicDigits(totalPct)}٪)`;
+      document.getElementById('totalProgressBar').style.width = `${totalPct}%`;
+    }
+
+    function resetCurrentPageProgress() {
+      masteredByPage[currentPageIdx].clear();
+      currentFingerIdx = 0;
+      revealedInRecall = false;
+      if (currentMode === 3) {
+        resetQuiz();
+      } else {
+        renderAll();
+      }
+    }
+
+    function celebrateCompletion() {
+      const page = pagesData[currentPageIdx];
+      const count = masteredByPage[currentPageIdx].size;
+      const modalTitle = document.getElementById('modalTitle');
+      const modalMessage = document.getElementById('modalMessage');
+      const modalNextBtn = document.getElementById('modalNextPageBtn');
+
+      document.getElementById('modalVerseBox').textContent = `﴿ ${page.fullVerse} ﴾`;
+
+      if (count === 5) {
+        modalTitle.textContent = `ما شاء الله! أتقنتِ الآية (${page.verseNumAr}) كاملة ★`;
+        modalMessage.textContent = `لقد أتممتِ تجزئة وحفظ وتلاوة الآية (${page.verseNumAr}) من سورة الرعد على أصابع يدكِ الخمسة بنجاح تام.`;
+      } else {
+        modalTitle.textContent = 'بارك الله في جهدكِ ومثابرتكِ!';
+        modalMessage.textContent = `لقد أتقنتِ (${toArabicDigits(count)} من ٥) أصابع في هذه الصفحة. استمري في التدريب لإتمام بقية الأصابع.`;
+      }
+
+      if (currentPageIdx < pagesData.length - 1) {
+        modalNextBtn.classList.remove('hidden');
+        modalNextBtn.textContent = `الانتقال إلى آية (${pagesData[currentPageIdx + 1].verseNumAr}) ←`;
+      } else {
+        modalNextBtn.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('celebrationModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('celebrationModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function goNextFromModal() {
+      closeModal();
+      if (currentPageIdx < pagesData.length - 1) {
+        switchPage(currentPageIdx + 1);
+      }
+    }
+
+    function renderAll() {
+      renderInlineVerse();
+      updateHandVisuals();
+      if (currentMode !== 3) {
+        updateLearningPanel();
+      }
+      updateProgress();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalAudioFromDB();
+      renderAll();
+      updateTimingBadges();
+    });
+  </script>
+</body>
+</html>
